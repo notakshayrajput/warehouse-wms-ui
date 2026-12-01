@@ -149,6 +149,7 @@ export function UsersPage() {
                       <TableCell>{[u.first_name, u.last_name].filter(Boolean).join(' ') || '—'}</TableCell>
                       <TableCell>
                         <NativeSelect
+                          sx={{ minWidth: 128 }}
                           value={u.role}
                           disabled={isSelf || mutation.isPending}
                           onChange={(e) => setPending({ kind: 'role', user: u, role: e.target.value as Role })}

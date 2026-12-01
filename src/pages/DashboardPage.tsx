@@ -153,7 +153,7 @@ export function DashboardPage() {
                 <TableBody>
                   {history.days.map((day) => (
                     <TableRow key={day.date} data-testid="history-row">
-                      <TableCell>
+                      <TableCell sx={{ whiteSpace: 'nowrap' }}>
                         <Box component="span" title={day.date}>
                           {formatDay(day.date)}
                         </Box>
