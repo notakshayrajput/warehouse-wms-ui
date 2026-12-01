@@ -29,7 +29,7 @@ test('admin creates a technician who can log in, then deactivates them and login
     // The new user can log in (separate browser session) and gets technician controls.
     const userPage = await userContext.newPage();
     await uiLogin(userPage, newUser);
-    await expect(userPage.getByTestId('current-user')).toContainText('TECHNICIAN');
+    await expect(userPage.getByTestId('current-user')).toContainText('Technician');
     await expect(userPage.getByTestId('load-button')).toBeVisible();
 
     // Admin deactivates the user, with confirmation.

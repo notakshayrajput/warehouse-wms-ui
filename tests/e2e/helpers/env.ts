@@ -26,7 +26,7 @@ export function credentials(role: DemoRole): Credentials {
 }
 
 export const ROLE_LABEL: Record<DemoRole, string> = {
-  admin: 'ADMIN',
-  auditor: 'AUDITOR',
-  technician: 'TECHNICIAN',
+  admin: 'Admin',
+  auditor: 'Auditor',
+  technician: 'Technician',
 };

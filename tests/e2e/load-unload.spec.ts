@@ -68,7 +68,7 @@ test.describe('load and unload workflow (technician)', () => {
     await page.getByTestId('unload-button').click();
     await page.getByTestId('unload-confirm').click();
 
-    await expect(page.getByTestId('toast')).toContainText(`Pallet ${palletNumber} unloaded`);
+    await expect(page.getByTestId('toast')).toContainText(`Pallet ${palletNumber} unloaded to A1`);
     await expect(target).toHaveAttribute('data-state', 'free');
     await expect(target).not.toContainText(palletNumber);
 
