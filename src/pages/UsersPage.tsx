@@ -3,10 +3,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Alert,
   Button,
-  Chip,
   NativeSelect,
   Paper,
-  Skeleton,
   Stack,
   Table,
   TableBody,
@@ -23,6 +21,9 @@ import { queryKeys } from '../api/queryKeys';
 import { ROLES, type Role, type User } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { ROLE_LABEL } from '../components/RoleChip';
+import { StatusChip } from '../components/StatusChip';
+import { TableSkeleton } from '../components/TableSkeleton';
 import { ResetPasswordDialog } from '../components/ResetPasswordDialog';
 import { useToast } from '../components/ToastProvider';
 import { UserFormDialog } from '../components/UserFormDialog';
@@ -40,7 +41,7 @@ function describe(change: PendingChange): { title: string; message: string; conf
     case 'role':
       return {
         title: `Change role of ${name}?`,
-        message: `${name} will change from ${change.user.role} to ${change.role}. Their permissions change on the next request.`,
+        message: `${name} changes from ${ROLE_LABEL[change.user.role]} to ${ROLE_LABEL[change.role]}. The new permissions apply from their next request.`,
         confirmLabel: 'Change role',
         destructive: false,
       };
@@ -48,14 +49,14 @@ function describe(change: PendingChange): { title: string; message: string; conf
       return {
         title: `Deactivate ${name}?`,
         message: `${name} will be signed out and can no longer log in. Their history is kept and access can be restored later.`,
-        confirmLabel: 'Deactivate',
+        confirmLabel: 'Deactivate user',
         destructive: true,
       };
     case 'reactivate':
       return {
         title: `Reactivate ${name}?`,
         message: `${name} will be able to log in again with their existing password.`,
-        confirmLabel: 'Reactivate',
+        confirmLabel: 'Reactivate user',
         destructive: false,
       };
   }
@@ -80,7 +81,7 @@ export function UsersPage() {
   const mutation = useMutation({
     mutationFn: applyChange,
     onSuccess: async (_, change) => {
-      showToast(`${describe(change).confirmLabel}: ${change.user.username} updated.`, 'success');
+      showToast(`${change.user.username} updated`, 'success');
       setPending(null);
       await queryClient.invalidateQueries({ queryKey: queryKeys.users });
     },
@@ -98,15 +99,26 @@ export function UsersPage() {
       <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={1}>
         <Typography variant="h1">Users</Typography>
         <Button variant="contained" startIcon={<PersonAddIcon />} onClick={() => setCreateOpen(true)} data-testid="user-create-button">
-          New user
+          Create user
         </Button>
       </Stack>
 
-      {usersQuery.isError && <Alert severity="error">{getErrorMessage(usersQuery.error)}</Alert>}
+      {usersQuery.isError && (
+        <Alert
+          severity="error"
+          action={
+            <Button color="inherit" size="small" onClick={() => void usersQuery.refetch()}>
+              Retry
+            </Button>
+          }
+        >
+          {getErrorMessage(usersQuery.error)}
+        </Alert>
+      )}
 
-      <Paper>
+      <Paper sx={{ overflow: 'hidden' }}>
         {usersQuery.isPending ? (
-          <Skeleton variant="rounded" height={200} />
+          <TableSkeleton />
         ) : (
           <TableContainer sx={{ overflowX: 'auto' }}>
             <Table size="small" aria-label="Users" data-testid="users-table">
@@ -124,10 +136,15 @@ export function UsersPage() {
                 {users.map((u) => {
                   const isSelf = u.id === currentUser?.id;
                   return (
-                    <TableRow key={u.id} data-testid={`user-row-${u.username}`} sx={{ opacity: u.is_active ? 1 : 0.6 }}>
+                    <TableRow key={u.id} hover data-testid={`user-row-${u.username}`} sx={{ '& td': { color: u.is_active ? undefined : 'text.secondary' } }}>
                       <TableCell sx={{ fontWeight: 600 }}>
                         {u.username}
-                        {isSelf && ' (you)'}
+                        {isSelf && (
+                          <Typography component="span" variant="body2" color="text.secondary">
+                            {' '}
+                            (you)
+                          </Typography>
+                        )}
                       </TableCell>
                       <TableCell>{[u.first_name, u.last_name].filter(Boolean).join(' ') || '—'}</TableCell>
                       <TableCell>
@@ -144,18 +161,16 @@ export function UsersPage() {
                         >
                           {ROLES.map((role) => (
                             <option key={role} value={role}>
-                              {role}
+                              {ROLE_LABEL[role]}
                             </option>
                           ))}
                         </NativeSelect>
                       </TableCell>
                       <TableCell>
-                        <Chip
-                          size="small"
-                          data-testid={`user-status-${u.username}`}
+                        <StatusChip
+                          testId={`user-status-${u.username}`}
                           label={u.is_active ? 'Active' : 'Deactivated'}
-                          color={u.is_active ? 'success' : 'default'}
-                          variant="outlined"
+                          tone={u.is_active ? 'free' : 'neutral'}
                         />
                       </TableCell>
                       <TableCell sx={{ whiteSpace: 'nowrap' }}>{formatDateTime(u.last_login)}</TableCell>
@@ -171,7 +186,7 @@ export function UsersPage() {
                             onClick={() => setPending({ kind: 'deactivate', user: u })}
                             data-testid={`user-deactivate-${u.username}`}
                           >
-                            Deactivate
+                            Deactivate user
                           </Button>
                         ) : (
                           <Button

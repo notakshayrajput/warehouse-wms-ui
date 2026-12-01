@@ -7,6 +7,7 @@ import { queryKeys } from '../api/queryKeys';
 import { ROLES, type Role } from '../api/types';
 import { validatePassword, validateUsername } from '../api/validation';
 import { useToast } from './ToastProvider';
+import { ROLE_LABEL } from './RoleChip';
 
 interface FormState {
   username: string;
@@ -110,7 +111,7 @@ export function UserFormDialog({ open, onClose }: { open: boolean; onClose: () =
             >
               {ROLES.map((role) => (
                 <option key={role} value={role}>
-                  {role}
+                  {ROLE_LABEL[role]}
                 </option>
               ))}
             </TextField>
