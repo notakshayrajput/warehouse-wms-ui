@@ -31,3 +31,22 @@ test('map is usable on a phone-sized screen without horizontal scrolling', async
   await page.getByTestId('nav-shuttle').click();
   await expect(page.getByTestId('shuttle-battery')).toBeVisible();
 });
+
+test('dashboard history chart labels do not overlap on a phone-sized screen', async ({ page }) => {
+  await uiLogin(page, 'auditor');
+  await page.goto('/dashboard');
+
+  const chart = page.getByTestId('history-chart');
+  await expect(chart).toBeVisible();
+  const ticks = chart.locator('.recharts-xAxis .recharts-cartesian-axis-tick text');
+  await expect(ticks).toHaveCount(7);
+
+  // Neighbouring x-axis labels must not overlap, and the page must not scroll sideways.
+  const boxes = await ticks.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()));
+  boxes.sort((a, b) => a.left - b.left);
+  for (let i = 1; i < boxes.length; i += 1) {
+    expect(boxes[i].left).toBeGreaterThanOrEqual(boxes[i - 1].right);
+  }
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+});
