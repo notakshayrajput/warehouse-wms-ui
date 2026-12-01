@@ -78,8 +78,8 @@ where one was practical.
 - **Concurrency on PostgreSQL.** The concurrency fix is tested on SQLite only. On
   PostgreSQL the protection comes from `select_for_update()` plus the unique
   constraints, which no automated test exercises.
-- **Hosted deployment.** The static-host rewrites and cold-start behaviour have not
-  been verified end to end in this repository. Check the hosted `/login` URL directly
-  after deploying.
+- **Hosted deployment.** The Playwright suite runs against the local stack only. The
+  hosted deployment (Vercel UI and PythonAnywhere API) was checked by hand: the health
+  check, a direct visit to `/login`, and signing in.
 - **Browser coverage.** The UI was tested only in Chromium, as the brief requires.
   Other browsers are untested.

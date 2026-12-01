@@ -22,19 +22,29 @@ The API is a separate Django REST Framework project.
 
 ## Hosted demo
 
-The hosted UI, API and browser login URLs are given in the submission form. Notes on
-hosting:
+| | URL |
+|---|---|
+| UI (Vercel) | https://warehouse-wms-ui.vercel.app |
+| Browser login | https://warehouse-wms-ui.vercel.app/login |
+| API (PythonAnywhere) | https://notakshayrajput.pythonanywhere.com ([health](https://notakshayrajput.pythonanywhere.com/health/)) |
 
-- The UI is a static build (`npm run build` -> `dist/`), built with
-  `VITE_API_BASE_URL=https://<hosted-api>`.
-- The app uses client-side routes (`/login`, `/dashboard`, ...). For these to work on a
-  direct visit or refresh, the host must serve `index.html` for every path.
-  `public/_redirects` does this on Netlify and Cloudflare Pages, and `vercel.json`
-  does it on Vercel.
-- The API's hosted setup (PostgreSQL, gunicorn, `DJANGO_*` variables) is in the API
-  README. Free tiers sleep when idle, so the first request after a pause can take
-  a while. If a reload happens while the API is waking up, the UI keeps the saved
-  session and shows a **Retry** button instead of logging out.
+Demo usernames are `demo_admin`, `demo_auditor` and `demo_technician`. The hosted
+passwords are supplied only in the submission form.
+
+Hosting notes:
+
+- The UI is a static Vite build on Vercel's free Hobby plan, built with
+  `VITE_API_BASE_URL=https://notakshayrajput.pythonanywhere.com`. Every push to `main`
+  redeploys it.
+- The app uses client-side routes (`/login`, `/dashboard`, ...). `vercel.json` serves
+  `index.html` for every path, so direct visits and refreshes work. `public/_redirects`
+  does the same on Netlify and Cloudflare Pages.
+- The API runs on PythonAnywhere's free tier with SQLite on its persistent disk. It
+  does not sleep, so there are no cold starts. A free web app must be renewed once a
+  month with one click; the current period runs to 1 January 2027. Setup steps are in
+  the [API README](https://github.com/notakshayrajput/warehouse-wms-api#deployment-pythonanywhere).
+- If the API is briefly unreachable during a reload, the UI keeps the saved session and
+  shows **Retry** instead of logging the user out.
 
 ## Stack and runtimes
 
@@ -160,5 +170,5 @@ tests/e2e/       Playwright specs and helpers (env, API and UI helpers)
 - **Vite host check.** The dev server only answers for `localhost` and IP-address hosts.
   A custom hostname pointing at it gets a 403.
 - **Display-only shuttle.** Shuttle status is shown as stored, with no simulation.
-- **Hosted cold starts.** On free tiers, the first request after a sleep is slow
-  (see Hosted demo above).
+- **Free hosting limits.** The PythonAnywhere free web app must be renewed monthly
+  (current period ends 1 January 2027), and the hosted database is a single SQLite file.

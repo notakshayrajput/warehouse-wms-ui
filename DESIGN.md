@@ -11,7 +11,7 @@ A small warehouse management system for a 5×5 floor (columns A–E, rows 1–5)
 ## Architecture
 
 ```
-React + TS (Vite, MUI, TanStack Query)  --HTTPS/JSON, Token auth-->  Django REST Framework  -->  SQLite (local) / PostgreSQL (hosted)
+React + TS (Vite, MUI, TanStack Query)  --HTTPS/JSON, Token auth-->  Django REST Framework  -->  SQLite (local and hosted on PythonAnywhere's persistent disk)
 ```
 
 - **UI repo** (`warehouse-wms-ui`): pages (Login, Map, Pallets, Shuttle, Dashboard, Users), a typed API client, an auth context with role-guarded routes, and the Playwright suite.
