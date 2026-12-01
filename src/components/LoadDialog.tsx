@@ -52,7 +52,7 @@ export function LoadDialog({ open, initialLocation, freeLocations, onClose }: Lo
   const mutation = useMutation({
     mutationFn: api.loadPallet,
     onSuccess: async (pallet) => {
-      showToast(`Pallet ${pallet.pallet_number} loaded into ${pallet.location ?? pallet.stored_location}.`, 'success');
+      showToast(`Pallet ${pallet.pallet_number} loaded into ${pallet.location ?? pallet.stored_location}`, 'success');
       await invalidateWarehouse();
       onClose();
     },
@@ -101,7 +101,7 @@ export function LoadDialog({ open, initialLocation, freeLocations, onClose }: Lo
         <DialogContent>
           <Stack spacing={2} sx={{ pt: 1 }}>
             <Typography variant="body2" color="text.secondary">
-              The pallet is palletized at transfer point A1 and the shuttle moves it to the destination.
+              The pallet is made up at transfer point A1, then the shuttle moves it to the bay you choose.
             </Typography>
             {apiError && (
               <Alert severity="error" data-testid="load-error" role="alert">
@@ -148,17 +148,17 @@ export function LoadDialog({ open, initialLocation, freeLocations, onClose }: Lo
             />
             <TextField
               select
-              label="Destination location"
+              label="Destination bay"
               value={form.location}
               onChange={(e) => setField('location')(e.target.value)}
               error={Boolean(fieldErrors.location)}
-              helperText={fieldErrors.location ?? `${freeLocations.length} free storage location(s).`}
+              helperText={fieldErrors.location ?? `${freeLocations.length} free ${freeLocations.length === 1 ? 'bay' : 'bays'}`}
               required
               SelectProps={{ native: true }}
               InputLabelProps={{ shrink: true }}
               inputProps={{ 'data-testid': 'load-location' }}
             >
-              <option value="">Select a free location…</option>
+              <option value="">Choose a free bay…</option>
               {locationOptions.map((code) => (
                 <option key={code} value={code}>
                   {code}

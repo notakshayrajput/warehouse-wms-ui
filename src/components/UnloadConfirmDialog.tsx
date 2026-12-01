@@ -13,12 +13,12 @@ interface UnloadConfirmDialogProps {
 /** Unload removes the pallet from stock, so we ask before doing it. */
 export function UnloadConfirmDialog({ open, pallet, locationCode, pending, onConfirm, onCancel }: UnloadConfirmDialogProps) {
   return (
-    <Dialog open={open} onClose={pending ? undefined : onCancel} aria-labelledby="unload-confirm-title">
+    <Dialog open={open} onClose={pending ? undefined : onCancel} aria-labelledby="unload-confirm-title" maxWidth="xs">
       <DialogTitle id="unload-confirm-title">Unload pallet {pallet.pallet_number}?</DialogTitle>
       <DialogContent>
         <DialogContentText>
-          The shuttle returns the pallet from {locationCode} to transfer point A1 and it leaves warehouse stock
-          ({pallet.quantity} × {pallet.product_name}). This cannot be undone; the pallet would have to be loaded again.
+          The shuttle brings it from {locationCode} to transfer point A1 and it leaves stock ({pallet.quantity.toLocaleString()}{' '}
+          of {pallet.product_name}). To store it again, load it as a new pallet.
         </DialogContentText>
       </DialogContent>
       <DialogActions>
@@ -26,7 +26,7 @@ export function UnloadConfirmDialog({ open, pallet, locationCode, pending, onCon
           Cancel
         </Button>
         <Button color="error" variant="contained" onClick={onConfirm} disabled={pending} data-testid="unload-confirm">
-          {pending ? 'Unloading…' : 'Unload'}
+          {pending ? 'Unloading…' : 'Unload pallet'}
         </Button>
       </DialogActions>
     </Dialog>
