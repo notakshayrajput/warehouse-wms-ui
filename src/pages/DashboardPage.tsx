@@ -1,8 +1,9 @@
+import type { ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
   Alert,
   Box,
-  Grid2 as Grid,
+  Button,
   Paper,
   Skeleton,
   Stack,
@@ -14,24 +15,56 @@ import {
   TableRow,
   Typography,
 } from '@mui/material';
-import InventoryIcon from '@mui/icons-material/Inventory2';
-import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
-import PercentIcon from '@mui/icons-material/Percent';
-import CategoryIcon from '@mui/icons-material/Category';
-import SwapVertIcon from '@mui/icons-material/SwapVert';
-import HourglassBottomIcon from '@mui/icons-material/HourglassBottom';
 import * as api from '../api/endpoints';
 import { getErrorMessage } from '../api/errors';
 import { queryKeys } from '../api/queryKeys';
 import { HistoryChart } from '../components/HistoryChart';
 import { MovementsTable } from '../components/MovementsTable';
 import { PalletsTable } from '../components/PalletsTable';
-import { StatCard } from '../components/StatCard';
-import { stateColors } from '../theme';
+import { Section } from '../components/Section';
+import { TableSkeleton } from '../components/TableSkeleton';
+import { fonts, tokens } from '../theme';
 import { formatDateTime, formatDay } from '../utils/format';
 
 const HISTORY_DAYS = 7;
 const REFRESH_MS = 5000;
+
+function Stat({ label, value, hint, testId, color }: { label: string; value: ReactNode; hint?: ReactNode; testId: string; color?: string }) {
+  return (
+    <Box sx={{ bgcolor: 'background.paper', px: { xs: 2, sm: 2.5 }, py: 2, minWidth: 0 }}>
+      <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 500 }}>
+        {label}
+      </Typography>
+      <Typography
+        component="p"
+        data-testid={testId}
+        sx={{ fontFamily: fonts.display, fontWeight: 700, fontSize: { xs: '1.625rem', sm: '2.125rem' }, lineHeight: 1.15, color: color ?? 'text.primary' }}
+      >
+        {value}
+      </Typography>
+      {hint && (
+        <Typography variant="caption" color="text.secondary" component="p">
+          {hint}
+        </Typography>
+      )}
+    </Box>
+  );
+}
+
+function RetryAlert({ message, onRetry }: { message: string; onRetry: () => void }) {
+  return (
+    <Alert
+      severity="error"
+      action={
+        <Button color="inherit" size="small" onClick={onRetry}>
+          Retry
+        </Button>
+      }
+    >
+      {message}
+    </Alert>
+  );
+}
 
 export function DashboardPage() {
   const summaryQuery = useQuery({ queryKey: queryKeys.summary, queryFn: api.fetchDashboardSummary, refetchInterval: REFRESH_MS });
@@ -56,90 +89,57 @@ export function DashboardPage() {
 
   return (
     <Stack spacing={3}>
-      <Typography variant="h1">Auditor dashboard</Typography>
+      <Typography variant="h1">Dashboard</Typography>
 
-      {summaryQuery.isError && <Alert severity="error">Summary unavailable: {getErrorMessage(summaryQuery.error)}</Alert>}
+      {summaryQuery.isError && (
+        <RetryAlert message={`Summary unavailable: ${getErrorMessage(summaryQuery.error)}`} onRetry={() => void summaryQuery.refetch()} />
+      )}
       {summary ? (
-        <Grid container spacing={2}>
-          <Grid size={{ xs: 6, md: 4, lg: 2 }}>
-            <StatCard
-              label="Occupied"
-              value={summary.occupied}
-              testId="stat-occupied"
-              color={stateColors.occupied.main}
-              icon={<InventoryIcon fontSize="small" />}
-              hint={`of ${summary.total_storage} storage locations`}
-            />
-          </Grid>
-          <Grid size={{ xs: 6, md: 4, lg: 2 }}>
-            <StatCard
-              label="Free"
-              value={summary.free}
-              testId="stat-free"
-              color={stateColors.free.main}
-              icon={<CheckCircleOutlineIcon fontSize="small" />}
-              hint="available for loading"
-            />
-          </Grid>
-          <Grid size={{ xs: 6, md: 4, lg: 2 }}>
-            <StatCard
-              label="Occupancy"
-              value={`${summary.occupancy_percent}%`}
-              testId="stat-occupancy"
-              icon={<PercentIcon fontSize="small" />}
-            />
-          </Grid>
-          <Grid size={{ xs: 6, md: 4, lg: 2 }}>
-            <StatCard
-              label="Units in stock"
-              value={summary.total_quantity.toLocaleString()}
-              testId="stat-quantity"
-              icon={<CategoryIcon fontSize="small" />}
-              hint={`${summary.distinct_products} distinct product(s)`}
-            />
-          </Grid>
-          <Grid size={{ xs: 6, md: 4, lg: 2 }}>
-            <StatCard
-              label="Today"
-              value={`${summary.loads_today} / ${summary.unloads_today}`}
-              testId="stat-today"
-              icon={<SwapVertIcon fontSize="small" />}
-              hint="loads / unloads (UTC day)"
-            />
-          </Grid>
-          <Grid size={{ xs: 6, md: 4, lg: 2 }}>
-            <StatCard
-              label="Oldest pallet"
-              value={summary.oldest_pallet ? summary.oldest_pallet.pallet_number : '—'}
-              testId="stat-oldest"
-              compact
-              icon={<HourglassBottomIcon fontSize="small" />}
-              hint={
-                summary.oldest_pallet
-                  ? `${summary.oldest_pallet.location} · since ${formatDateTime(summary.oldest_pallet.loaded_at)}`
-                  : 'warehouse is empty'
-              }
-            />
-          </Grid>
-        </Grid>
+        <Paper
+          component="section"
+          aria-label="Warehouse summary"
+          sx={{
+            overflow: 'hidden',
+            display: 'grid',
+            gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', md: 'repeat(5, minmax(0, 1fr))' },
+            gap: '1px',
+            bgcolor: tokens.divider,
+            '& > :last-child': { gridColumn: { xs: '1 / -1', md: 'auto' } },
+          }}
+        >
+          <Stat label="Occupied" value={summary.occupied} testId="stat-occupied" color={tokens.occupiedRed} hint={`of ${summary.total_storage} storage bays`} />
+          <Stat label="Free" value={summary.free} testId="stat-free" color={tokens.freeText} hint="ready for loading" />
+          <Stat label="Utilisation" value={`${summary.occupancy_percent}%`} testId="stat-occupancy" hint="of storage bays in use" />
+          <Stat
+            label="Units in stock"
+            value={summary.total_quantity.toLocaleString()}
+            testId="stat-quantity"
+            hint={`${summary.distinct_products} ${summary.distinct_products === 1 ? 'product' : 'products'}`}
+          />
+          <Stat
+            label="Loads and unloads today"
+            value={`${summary.loads_today} / ${summary.unloads_today}`}
+            testId="stat-today"
+            hint="UTC calendar day"
+          />
+        </Paper>
       ) : (
-        summaryQuery.isPending && <Skeleton variant="rounded" height={110} />
+        summaryQuery.isPending && <Skeleton variant="rounded" height={108} sx={{ borderRadius: '10px' }} />
       )}
 
-      <Paper sx={{ p: 2 }}>
-        <Typography variant="h2">Occupancy over the last {HISTORY_DAYS} days</Typography>
-        {historyQuery.isError && <Alert severity="error">History unavailable: {getErrorMessage(historyQuery.error)}</Alert>}
+      <Section title={`Occupancy over the last ${HISTORY_DAYS} days`}>
+        {historyQuery.isError && (
+          <RetryAlert message={`History unavailable: ${getErrorMessage(historyQuery.error)}`} onRetry={() => void historyQuery.refetch()} />
+        )}
         {historyQuery.isPending && <Skeleton variant="rounded" height={280} />}
         {history && (
-          <Stack spacing={2} sx={{ mt: 1 }}>
-            <HistoryChart days={history.days} />
+          <Stack spacing={2}>
             <Typography variant="body2" color="text.secondary" data-testid="history-definition">
-              <strong>How daily values are defined:</strong>{' '}
               {history.definition ||
-                'Occupied = pallets in stock at the end of each UTC day (now, for today); free = 24 - occupied. ' +
-                  "Today's bar therefore matches the live map."}
+                'Each bar shows the pallets in stock at the end of that UTC day (now, for today); free is 24 minus occupied.'}
             </Typography>
-            <TableContainer sx={{ overflowX: 'auto' }}>
+            <HistoryChart days={history.days} />
+            <TableContainer sx={{ overflowX: 'auto', border: `1px solid ${tokens.divider}`, borderRadius: '6px' }}>
               <Table size="small" data-testid="history-table" aria-label="Daily occupancy history">
                 <TableHead>
                   <TableRow>
@@ -169,23 +169,38 @@ export function DashboardPage() {
             </TableContainer>
           </Stack>
         )}
-      </Paper>
+      </Section>
 
-      <Paper sx={{ p: 2 }}>
-        <Typography variant="h2" sx={{ mb: 1 }}>
-          Pallets in stock
-        </Typography>
-        {palletsQuery.isError && <Alert severity="error">{getErrorMessage(palletsQuery.error)}</Alert>}
-        {palletsQuery.data && <PalletsTable pallets={palletsQuery.data} testId="dashboard-pallets-table" />}
-      </Paper>
+      <Section
+        title="Pallets in stock"
+        aside={
+          summary?.oldest_pallet && (
+            <Typography variant="body2" color="text.secondary" data-testid="stat-oldest">
+              Oldest: {summary.oldest_pallet.pallet_number} in {summary.oldest_pallet.location}, since{' '}
+              {formatDateTime(summary.oldest_pallet.loaded_at)}
+            </Typography>
+          )
+        }
+        flush
+      >
+        {palletsQuery.isError && (
+          <Box sx={{ p: 2 }}>
+            <RetryAlert message={getErrorMessage(palletsQuery.error)} onRetry={() => void palletsQuery.refetch()} />
+          </Box>
+        )}
+        {palletsQuery.isPending && <TableSkeleton />}
+        {palletsQuery.data && <PalletsTable pallets={palletsQuery.data} testId="dashboard-pallets-table" sortable />}
+      </Section>
 
-      <Paper sx={{ p: 2 }}>
-        <Typography variant="h2" sx={{ mb: 1 }}>
-          Recent movements
-        </Typography>
-        {movementsQuery.isError && <Alert severity="error">{getErrorMessage(movementsQuery.error)}</Alert>}
+      <Section title="Recent movements" flush>
+        {movementsQuery.isError && (
+          <Box sx={{ p: 2 }}>
+            <RetryAlert message={getErrorMessage(movementsQuery.error)} onRetry={() => void movementsQuery.refetch()} />
+          </Box>
+        )}
+        {movementsQuery.isPending && <TableSkeleton />}
         {movementsQuery.data && <MovementsTable movements={movementsQuery.data} testId="dashboard-movements-table" />}
-      </Paper>
+      </Section>
     </Stack>
   );
 }
