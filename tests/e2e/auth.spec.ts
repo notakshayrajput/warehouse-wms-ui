@@ -41,4 +41,18 @@ test.describe('authentication', () => {
     await page.goto('/');
     await expect(page).toHaveURL(/\/login$/);
   });
+
+  test('a reload while the API is unreachable keeps the session and offers a retry', async ({ page }) => {
+    const creds = await uiLogin(page, 'technician');
+
+    // Simulate a network failure (e.g. a sleeping free-tier API) for the session check only.
+    await page.route('**/api/auth/me/', (route) => route.abort('connectionrefused'));
+    await page.reload();
+    await expect(page.getByTestId('session-restore-error')).toBeVisible();
+    expect(await page.evaluate(() => localStorage.getItem('wms_token'))).not.toBeNull();
+
+    await page.unroute('**/api/auth/me/');
+    await page.getByRole('button', { name: 'Retry' }).click();
+    await expect(page.getByTestId('current-user')).toContainText(creds.username);
+  });
 });
