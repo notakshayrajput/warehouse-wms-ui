@@ -1,10 +1,12 @@
+import { randomBytes } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import { apiAnonymous, apiLogin } from './helpers/api';
 import { uiLogin } from './helpers/ui';
 
 test('admin creates a technician who can log in, then deactivates them and login fails', async ({ page, browser }) => {
   const suffix = `${Date.now()}${Math.floor(Math.random() * 1000)}`;
-  const newUser = { username: `e2e_tech_${suffix}`, password: `E2e-Pass-${suffix}` };
+  // Random password unrelated to the username (the API runs Django's similarity validator).
+  const newUser = { username: `e2e_tech_${suffix}`, password: `Pw-${randomBytes(9).toString('hex')}` };
   const admin = await apiLogin('admin');
   const userContext = await browser.newContext();
 

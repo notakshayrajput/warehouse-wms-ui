@@ -8,9 +8,11 @@ interface StatCardProps {
   icon?: ReactNode;
   color?: string;
   testId?: string;
+  /** Smaller value text for non-numeric values (e.g. a pallet number). */
+  compact?: boolean;
 }
 
-export function StatCard({ label, value, hint, icon, color, testId }: StatCardProps) {
+export function StatCard({ label, value, hint, icon, color, testId, compact = false }: StatCardProps) {
   return (
     <Paper sx={{ p: 2, height: '100%', borderLeft: color ? `4px solid ${color}` : undefined }}>
       <Stack direction="row" spacing={1} alignItems="center" sx={{ color: color ?? 'text.secondary' }}>
@@ -19,7 +21,12 @@ export function StatCard({ label, value, hint, icon, color, testId }: StatCardPr
           {label}
         </Typography>
       </Stack>
-      <Typography variant="h4" component="p" data-testid={testId} sx={{ fontWeight: 700, color: color ?? 'text.primary' }}>
+      <Typography
+        variant={compact ? 'h6' : 'h4'}
+        component="p"
+        data-testid={testId}
+        sx={{ fontWeight: 700, color: color ?? 'text.primary', overflowWrap: 'anywhere' }}
+      >
         {value}
       </Typography>
       {hint && (

@@ -112,6 +112,7 @@ export function DashboardPage() {
               label="Oldest pallet"
               value={summary.oldest_pallet ? summary.oldest_pallet.pallet_number : '—'}
               testId="stat-oldest"
+              compact
               icon={<HourglassBottomIcon fontSize="small" />}
               hint={
                 summary.oldest_pallet

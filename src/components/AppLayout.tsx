@@ -98,7 +98,7 @@ export function AppLayout() {
               <MenuIcon />
             </IconButton>
           )}
-          <Typography variant="h6" component="div" noWrap sx={{ flexGrow: 1, minWidth: 0 }}>
+          <Typography variant="h6" component="div" noWrap sx={{ flexGrow: 1, minWidth: 0, visibility: { xs: 'hidden', sm: 'visible' } }}>
             WMS
           </Typography>
           {user && (
@@ -110,7 +110,7 @@ export function AppLayout() {
               sx={{
                 bgcolor: 'rgba(255,255,255,0.15)',
                 color: 'inherit',
-                maxWidth: { xs: 170, sm: 'none' },
+                maxWidth: { xs: '62vw', sm: 'none' },
                 '& .MuiChip-icon': { color: 'inherit' },
               }}
             />
