@@ -135,8 +135,8 @@ export function DashboardPage() {
             <Typography variant="body2" color="text.secondary" data-testid="history-definition">
               <strong>How daily values are defined:</strong>{' '}
               {history.definition ||
-                'Occupied = pallets in stock at the end of each UTC day (now, for today); free = 24 − occupied.'}{' '}
-              Today&apos;s bar therefore matches the live map.
+                'Occupied = pallets in stock at the end of each UTC day (now, for today); free = 24 - occupied. ' +
+                  "Today's bar therefore matches the live map."}
             </Typography>
             <TableContainer sx={{ overflowX: 'auto' }}>
               <Table size="small" data-testid="history-table" aria-label="Daily occupancy history">
