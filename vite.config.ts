@@ -24,5 +24,17 @@ export default defineConfig(({ mode }) => {
     },
     server: { host, port, strictPort: true },
     preview: { host, port, strictPort: true },
+    build: {
+      rollupOptions: {
+        output: {
+          // Split large vendor libraries so the app chunk stays small and cacheable.
+          manualChunks: {
+            react: ['react', 'react-dom', 'react-router-dom', '@tanstack/react-query', 'axios'],
+            mui: ['@mui/material', '@mui/icons-material', '@emotion/react', '@emotion/styled'],
+            charts: ['recharts'],
+          },
+        },
+      },
+    },
   };
 });
